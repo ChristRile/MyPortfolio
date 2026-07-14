@@ -1,0 +1,1029 @@
+/* ================================================================
+   01. GLOBAL RESET & APPLICATION SHELL
+   ================================================================ */
+:root {
+  color-scheme: dark;
+  font-family: "Space Grotesk", sans-serif;
+  background: #c8c0ae;
+  color: #15150f;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: #181a18;
+  overflow: hidden;
+}
+button,
+a {
+  font: inherit;
+}
+button {
+  color: inherit;
+}
+main {
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+}
+.topbar,
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 3;
+  font:
+    500 10px/1 "DM Mono",
+    monospace;
+  letter-spacing: 0.16em;
+}
+.wordmark {
+  color: #171711;
+  font:
+    700 18px/1 "Space Grotesk",
+    sans-serif;
+  text-decoration: none;
+  letter-spacing: -0.04em;
+}
+.wordmark span {
+  font-size: 6px;
+  vertical-align: top;
+  margin-left: 2px;
+}
+.topbar,
+footer,
+.ambient,
+.tv-shadow,
+.hint {
+  display: none;
+}
+/* ================================================================
+   02. TELEVISION CASING & SCREEN FRAME
+   Change these values to adjust the physical TV shape.
+   ================================================================ */
+.stage {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: relative;
+}
+.tv {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  padding: clamp(7px, 1vw, 13px) clamp(7px, 1vw, 13px) 0;
+  border-radius: 0;
+  background: linear-gradient(145deg, #565750, #20221f 72%);
+  border: 0;
+  box-shadow:
+    inset 5px 5px 10px #89857b55,
+    inset -7px -7px 14px #090a09aa;
+}
+.case-highlight {
+  position: absolute;
+  z-index: 3;
+  inset: 3px 12px auto;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(#ffffff28, transparent);
+  pointer-events: none;
+}
+.screen-bezel {
+  width: 100%;
+  height: calc(100% - clamp(82px, 12vh, 104px));
+  padding: clamp(5px, 0.6vw, 9px);
+  border-radius: clamp(10px, 1.4vw, 20px);
+  background: #0b0d0b;
+  box-shadow:
+    inset 0 0 0 2px #050605,
+    0 0 3px #8b898055;
+}
+.screen {
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  border-radius: clamp(8px, 1.2vw, 17px);
+  background: #171b24;
+  color: #092d1b;
+  box-shadow:
+    inset 0 0 35px #080b14aa,
+    inset 0 0 90px #10152c77,
+    0 0 12px #9eb4d622;
+  transition: filter 0.2s;
+}
+/* ================================================================
+   03. SCROLLABLE CRT CONTENT & TYPOGRAPHY
+   ================================================================ */
+.screen-content {
+  height: 100%;
+  position: relative;
+  z-index: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #fff7 #0003;
+  transition:
+    opacity 0.13s,
+    transform 0.13s;
+}
+.screen-content::-webkit-scrollbar {
+  width: 7px;
+}
+.screen-content::-webkit-scrollbar-track {
+  background: #05081133;
+}
+.screen-content::-webkit-scrollbar-thumb {
+  background: #ffffff66;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background-clip: padding-box;
+}
+.screen-page {
+  min-height: 100%;
+  position: relative;
+  padding: clamp(32px, 6vw, 90px) clamp(38px, 9vw, 140px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: radial-gradient(
+    circle at 48% 38%,
+    #a5e574 0%,
+    #77c558 52%,
+    #438b42 100%
+  );
+}
+.screen-page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.18;
+  background: radial-gradient(ellipse at center, transparent 48%, #053521 115%);
+}
+.signal-overlay {
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  pointer-events: none;
+  color: #fff;
+  font-family: "DM Mono", monospace;
+  text-shadow: 0 0 6px #fff;
+}
+
+.play-indicator {
+  position: absolute;
+  top: clamp(20px, 3vw, 42px);
+  left: clamp(24px, 4vw, 58px);
+  font-size: clamp(9px, 1vw, 14px);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+
+.channel-indicator {
+  position: absolute;
+  top: clamp(20px, 3vw, 42px);
+  right: clamp(24px, 4vw, 58px);
+  display: grid;
+  justify-items: end;
+  font-size: clamp(20px, 3vw, 40px);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  animation: channel-label 1s ease-out forwards;
+
+  small {
+    margin-top: 8px;
+    font-size: clamp(7px, 0.7vw, 10px);
+    letter-spacing: 0.2em;
+  }
+}
+
+@keyframes channel-label {
+  0% {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  15%,
+  68% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.eyebrow {
+  margin: 0 0 20px;
+  color: #144d2d;
+  font:
+    500 clamp(12x, 0.8vw, 10px)/1 "DM Mono",
+    monospace;
+  letter-spacing: 0.18em;
+}
+h1,
+h2 {
+  margin: 0;
+  font-size: clamp(38px, 6vw, 86px);
+  line-height: 0.92;
+  letter-spacing: -0.065em;
+  font-weight: 500;
+  color: #082f1d;
+  text-shadow:
+    1px 1px #b5ef8e55,
+    0 0 8px #d7ffdd33;
+}
+h1 em,
+h2 em {
+  color: #eaffd8;
+  font-family: Georgia, serif;
+  font-weight: 400;
+  text-shadow: 0 0 7px #eaffd8aa;
+}
+.intro {
+  width: 65%;
+  margin: 22px 0;
+  font-size: clamp(9px, 1.1vw, 13px);
+  line-height: 1.55;
+  color: #174b2c;
+}
+
+.hero-role {
+  margin: 18px 0 0;
+  color: #fff3a8;
+  font:
+    500 clamp(8px, 0.9vw, 12px) / 1 "DM Mono",
+    monospace;
+  letter-spacing: 0.16em;
+  text-shadow: 0 0 6px #fff3a877;
+}
+.screen-cta {
+  align-self: flex-start;
+  border: 0;
+  border-bottom: 1px solid #16492b;
+  padding: 0 0 6px;
+  color: #0b3420;
+  background: transparent;
+  font:
+    500 clamp(7px, 0.8vw, 10px)/1 "DM Mono",
+    monospace;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+.screen-cta span {
+  margin-left: 10px;
+  color: #eaffd8;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+
+  .secondary {
+    border-bottom-color: #ffffff66;
+    opacity: 0.78;
+  }
+}
+
+.hero-status {
+  position: absolute;
+  right: clamp(30px, 5vw, 72px);
+  bottom: clamp(22px, 4vw, 48px);
+  margin: 0;
+  color: #fff8e9;
+  font:
+    500 clamp(6px, 0.65vw, 9px) / 1 "DM Mono",
+    monospace;
+  letter-spacing: 0.14em;
+
+  span {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: #fff276;
+    box-shadow: 0 0 8px #fff276;
+  }
+}
+/* ================================================================
+   04. CRT GLARE, SCANLINES, NOISE & CHANNEL TRANSITIONS
+   ================================================================ */
+.screen-glare {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(118deg, #fff0 25%, #ffffff0e 48%, #fff0 65%),
+    radial-gradient(circle at 15% 8%, #ffffff20, transparent 22%);
+}
+.scanlines {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.2;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, #000 3px 4px);
+}
+.noise {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  opacity: 0.055;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: noise 0.18s steps(2) infinite;
+}
+.changing .screen-content {
+  opacity: 0;
+  transform: scaleY(0.03);
+}
+.changing {
+  filter: brightness(1.08) saturate(0.72);
+}
+.off .screen-content,
+.off .scanlines,
+.off .noise {
+  opacity: 0;
+}
+.off {
+  background: #060806;
+}
+.off::after {
+  content: "";
+  position: absolute;
+  inset: 50% 10%;
+  height: 1px;
+  background: #d8efd5;
+  box-shadow: 0 0 12px #fff;
+  animation: shutoff 0.4s forwards;
+}
+/* ================================================================
+   05. BOTTOM CONTROL PANEL, BUTTONS, BRAND & SPEAKER
+   ================================================================ */
+.console {
+  height: clamp(82px, 12vh, 104px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  padding: 0 clamp(14px, 2.5vw, 38px);
+}
+.controls {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+.power-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.power {
+  width: 25px;
+  height: 25px;
+  padding: 4px;
+  border-radius: 50%;
+  border: 2px solid #131411;
+  background: #242520;
+  box-shadow:
+    inset 2px 2px 4px #080907,
+    1px 1px #6d6c64;
+  cursor: pointer;
+}
+.power span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #32342d;
+}
+.power.on span {
+  background: #817844;
+  box-shadow: 0 0 7px #e4c950;
+}
+.power-wrap small {
+  font: 5px "DM Mono";
+  color: #aaa89f;
+  letter-spacing: 0.1em;
+}
+nav {
+  display: flex;
+  gap: 5px;
+}
+.channel {
+  width: 38px;
+  padding: 5px 2px;
+  border: 0;
+  background: transparent;
+  color: #aaa99f;
+  cursor: pointer;
+}
+.channel b {
+  display: block;
+  height: 13px;
+  margin-bottom: 6px;
+  border-radius: 2px;
+  background: #1a1b18;
+  box-shadow:
+    inset 0 1px 2px #050505,
+    0 1px #68675f;
+  font-size: 0;
+}
+.channel span {
+  font: 5px "DM Mono";
+  letter-spacing: 0.05em;
+}
+.channel:hover b,
+.channel.active b {
+  background: #655f3f;
+  box-shadow:
+    inset 0 1px 2px #17140a,
+    0 0 5px #cbb95b77;
+}
+.channel.active span {
+  color: #d4c576;
+}
+.brand {
+  color: #d2c479;
+  font-size: clamp(11px, 1.4vw, 17px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-shadow: 0 1px #000;
+}
+.speaker {
+  display: block;
+  justify-self: end;
+  width: 130px;
+  height: 46px;
+  opacity: 0.55;
+  background-image: radial-gradient(#080907 1px, transparent 1.5px);
+  background-size: 6px 6px;
+  mask-image: linear-gradient(to right, transparent, #000 15%);
+}
+.hint {
+  position: absolute;
+  bottom: 2px;
+  right: 4%;
+  font: 500 8px/1 "DM Mono";
+  letter-spacing: 0.15em;
+  transform: rotate(-2deg);
+}
+.hint span {
+  font-size: 16px;
+  margin-left: 5px;
+}
+/* ================================================================
+   06. ABOUT, PROJECTS & CONTACT PAGE CONTENT
+   ================================================================ */
+.text-page p:not(.eyebrow) {
+  max-width: 460px;
+  color: #174b2c;
+  font-size: clamp(10px, 1.2vw, 14px);
+  line-height: 1.6;
+}
+.ticker {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid #174b2c66;
+  color: #0b3922;
+  font: 8px "DM Mono";
+  letter-spacing: 0.12em;
+}
+.project-list {
+  display: grid;
+}
+.project-list a {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  align-items: center;
+  padding: 12px 2px;
+  border-bottom: 1px solid #174b2c66;
+  color: #082f1d;
+  text-decoration: none;
+}
+.project-list b {
+  color: #eaffd8;
+  font: 8px "DM Mono";
+  text-shadow: 0 0 5px #eaffd8;
+}
+.project-list span {
+  font-size: clamp(15px, 2vw, 25px);
+}
+.project-list small {
+  display: block;
+  margin-top: 2px;
+  color: #1d5d35;
+  font: 6px "DM Mono";
+  letter-spacing: 0.13em;
+}
+.project-list i {
+  font-style: normal;
+  color: #efffdf;
+}
+.email {
+  align-self: flex-start;
+  margin-top: 24px;
+  padding-bottom: 5px;
+  color: #092f1c;
+  text-decoration: none;
+  border-bottom: 1px solid #144d2d;
+  font: 10px "DM Mono";
+}
+.availability {
+  font: 7px "DM Mono";
+  letter-spacing: 0.12em;
+  color: #16492b;
+}
+.availability span {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #aebe78;
+  box-shadow: 0 0 8px #aebe78;
+  margin-right: 5px;
+}
+
+.text-page {
+  display: block;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.about-intro,
+.about-more {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  padding: clamp(44px, 6vw, 90px) 0;
+}
+.scroll-cue {
+  position: absolute;
+  bottom: clamp(18px, 3vw, 36px);
+  margin: 0 !important;
+  color: #fff9d5 !important;
+  font:
+    500 7px/1 "DM Mono",
+    monospace !important;
+  letter-spacing: 0.14em;
+  animation: scroll-cue 1.6s ease-in-out infinite;
+}
+.scroll-cue span {
+  margin-left: 8px;
+  font-size: 12px;
+}
+.about-more {
+  border-top: 1px solid #ffffff44;
+}
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(12px, 3vw, 38px);
+}
+.about-grid article {
+  padding-top: 14px;
+  border-top: 1px solid #ffffff66;
+}
+.about-grid b {
+  color: #ffe274;
+  font: 8px "DM Mono";
+}
+.about-grid h3 {
+  margin: 12px 0 8px;
+  color: #fff8ed;
+  font-size: clamp(14px, 1.8vw, 23px);
+  line-height: 1;
+}
+.about-grid p {
+  margin: 0;
+  color: #e7e2eb !important;
+  font-size: clamp(8px, 0.9vw, 11px) !important;
+}
+@keyframes scroll-cue {
+  50% {
+    transform: translateY(5px);
+    opacity: 0.65;
+  }
+}
+footer {
+  color: #39372f;
+}
+@keyframes noise {
+  0% {
+    transform: translate(0);
+  }
+  25% {
+    transform: translate(1%, -1%);
+  }
+  50% {
+    transform: translate(-1%, 1%);
+  }
+  75% {
+    transform: translate(1%, 1%);
+  }
+}
+@keyframes shutoff {
+  to {
+    inset: 50%;
+    opacity: 0;
+  }
+}
+/* ================================================================
+   07. MOBILE LAYOUT
+   ================================================================ */
+@media (max-width: 700px) {
+  .tv {
+    padding: 6px 6px 0;
+  }
+  .screen-bezel {
+    height: calc(100% - 90px);
+    padding: 5px;
+  }
+  .console {
+    height: 90px;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    padding: 0 10px;
+  }
+  .controls {
+    gap: 6px;
+  }
+  .channel {
+    width: 31px;
+  }
+  .brand {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    writing-mode: vertical-rl;
+  }
+  .speaker {
+    display: none;
+  }
+  .screen-page {
+    padding: 26px 28px;
+  }
+  .text-page {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .about-more {
+    min-height: auto;
+    padding: 70px 0 90px;
+  }
+  .intro {
+    width: 90%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ================================================================
+   08. FULL-COLOR & MONOCHROME SIGNALS
+   Edit the four page gradients here to change channel colors.
+   ================================================================ */
+.hero-page {
+  background:
+    radial-gradient(circle at 72% 28%, #ffd85a 0 12%, transparent 35%),
+    linear-gradient(135deg, #e95b7c 0%, #7b4fc8 48%, #213b83 100%);
+}
+.text-page {
+  background:
+    radial-gradient(circle at 16% 18%, #50dfc2, transparent 34%),
+    linear-gradient(145deg, #126e79 0%, #283078 52%, #731f70 100%);
+}
+.work-page {
+  background:
+    radial-gradient(circle at 80% 12%, #fb8a48, transparent 32%),
+    linear-gradient(135deg, #cf3c69 0%, #592b89 48%, #162c6d 100%);
+}
+.contact-page {
+  background:
+    radial-gradient(circle at 72% 25%, #f9cd55, transparent 30%),
+    linear-gradient(140deg, #ee6b54 0%, #b82d70 48%, #472478 100%);
+}
+.screen-page::after {
+  opacity: 0.28;
+  background: radial-gradient(ellipse at center, transparent 48%, #071121 115%);
+}
+.screen .eyebrow {
+  color: #fff3a8;
+  text-shadow: 0 0 6px #fff3a8aa;
+}
+.screen h1,
+.screen h2 {
+  color: #fff8e9;
+  text-shadow:
+    1px 2px #19225366,
+    0 0 10px #fff5d955;
+}
+.screen h1 em,
+.screen h2 em {
+  color: #ffe274;
+  text-shadow: 0 0 8px #ffe274aa;
+}
+.screen .intro,
+.screen .text-page p:not(.eyebrow) {
+  color: #f4ecf1;
+}
+.screen-cta {
+  color: #fff8ea;
+  border-bottom-color: #fff3a8;
+}
+.screen-cta span {
+  color: #ffe274;
+}
+.ticker {
+  color: #fff3a8;
+  border-top-color: #ffffff55;
+}
+.project-list a {
+  color: #fff8ed;
+  border-bottom-color: #ffffff55;
+}
+.project-list b,
+.project-list i {
+  color: #ffe274;
+}
+.project-list small {
+  color: #e5d9eb;
+}
+.email {
+  color: #fff8ed;
+  border-bottom-color: #ffe274;
+}
+.availability {
+  color: #f0dfec;
+}
+.screen.monochrome {
+  filter: grayscale(1) contrast(1.1);
+  cursor: pointer;
+}
+.screen.monochrome .screen-content {
+  animation: color-loss 0.7s steps(4);
+}
+.knock-hint {
+  position: absolute;
+  z-index: 10;
+  top: clamp(48px, 7vw, 82px);
+  right: clamp(24px, 4vw, 58px);
+  color: #fff;
+  font:
+    500 clamp(6px, 0.65vw, 9px) / 1 "DM Mono",
+    monospace;
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 5px #fff;
+  animation: restore-blink 1.4s steps(2) infinite;
+  pointer-events: none;
+}
+
+.screen.knocking {
+  animation: tv-knock 0.26s steps(4, end);
+
+  .screen-content {
+    animation: knock-signal 0.26s steps(3, end);
+  }
+}
+@keyframes color-loss {
+  0% {
+    filter: grayscale(0);
+  }
+  40% {
+    filter: grayscale(0.35) hue-rotate(60deg);
+    transform: translateX(2px);
+  }
+  65% {
+    filter: grayscale(0.75);
+    transform: translateX(-2px);
+  }
+  100% {
+    filter: grayscale(1);
+  }
+}
+@keyframes restore-blink {
+  50% {
+    opacity: 0.52;
+  }
+}
+
+@keyframes tv-knock {
+  0%,
+  100% {
+    transform: translate(0) rotate(0);
+  }
+  20% {
+    transform: translate(-5px, 2px) rotate(-0.35deg);
+  }
+  45% {
+    transform: translate(4px, -2px) rotate(0.28deg);
+  }
+  70% {
+    transform: translate(-2px, 1px) rotate(-0.12deg);
+  }
+}
+
+@keyframes knock-signal {
+  0%,
+  100% {
+    filter: none;
+  }
+  35% {
+    filter: contrast(1.8) brightness(1.3);
+    transform: translateX(3px) skewX(-1deg);
+  }
+  70% {
+    filter: contrast(0.8);
+    transform: translateX(-2px);
+  }
+}
+
+/* ================================================================
+   09. POWER-ON STARTUP SEQUENCE
+   ================================================================ */
+.startup {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #050607;
+  animation: startup-background 2.4s forwards;
+}
+.startup-flare {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 2px;
+  background: #f7fff7;
+  box-shadow:
+    0 0 10px #fff,
+    0 0 30px #c7e9ff;
+  transform: translate(-50%, -50%);
+  animation: startup-flare 1.25s ease-out forwards;
+}
+.startup-static {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: repeating-radial-gradient(
+    circle at 30% 40%,
+    #fff 0 1px,
+    #000 1px 3px
+  );
+  background-size: 5px 4px;
+  mix-blend-mode: screen;
+  animation: startup-static 0.65s 1.05s steps(3);
+}
+.startup p {
+  position: relative;
+  margin: 0;
+  color: #f4fff1;
+  opacity: 0;
+  text-align: center;
+  font:
+    600 clamp(16px, 2.2vw, 30px)/1 "DM Mono",
+    monospace;
+  letter-spacing: 0.2em;
+  text-shadow: 0 0 9px #fff;
+  animation: startup-label 0.75s 1.55s forwards;
+}
+.startup p span {
+  display: block;
+  margin-top: 9px;
+  color: #bdebb9;
+  font-size: 7px;
+  letter-spacing: 0.28em;
+}
+@keyframes startup-background {
+  0%,
+  72% {
+    background: #050607;
+  }
+  100% {
+    background: transparent;
+    visibility: hidden;
+  }
+}
+@keyframes startup-flare {
+  0%,
+  16% {
+    width: 0;
+    height: 2px;
+  }
+  42% {
+    width: 72%;
+    height: 2px;
+  }
+  65% {
+    width: 92%;
+    height: 4px;
+    opacity: 1;
+  }
+  100% {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+}
+@keyframes startup-static {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25%,
+  70% {
+    opacity: 0.28;
+    transform: translateX(2px);
+  }
+}
+@keyframes startup-label {
+  to {
+    opacity: 1;
+  }
+}
+
+/* ================================================================
+   10. IDLE DVD SCREENSAVER
+   ================================================================ */
+.idle-screensaver {
+  position: absolute;
+  z-index: 18;
+  inset: 0;
+  overflow: hidden;
+  background: #07090c;
+}
+.idle-screensaver > p {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 16px;
+  margin: 0;
+  color: #ffffff55;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font:
+    6px "DM Mono",
+    monospace;
+  letter-spacing: 0.2em;
+}
+.dvd-logo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(75px, 12vw, 150px);
+  height: clamp(48px, 8vw, 96px);
+  display: grid;
+  place-content: center;
+  color: #ff4d8d;
+  filter: drop-shadow(0 0 6px currentColor);
+  text-align: center;
+  will-change: transform;
+}
+.dvd-logo strong {
+  display: block;
+  font:
+    900 italic clamp(24px, 4vw, 50px)/0.7 Arial,
+    sans-serif;
+  letter-spacing: -0.12em;
+  transform: skewX(-9deg);
+}
+.dvd-logo span {
+  font:
+    700 clamp(6px, 0.8vw, 10px)/1 Arial,
+    sans-serif;
+  letter-spacing: 0.5em;
+  margin-left: 0.5em;
+}
+.dvd-logo i {
+  display: block;
+  width: 80%;
+  height: 6px;
+  margin: 2px auto 0;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  transform: rotate(-4deg);
+}
