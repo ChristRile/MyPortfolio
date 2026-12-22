@@ -4,11 +4,10 @@ export function ContactPage() {
       <p className="eyebrow">CH 04 &middot; CONTACT</p>
       <h2>
         Let&apos;s make
-        <br />
         <em>something good.</em>
       </h2>
       <a className="email" href="mailto:pchristrile@gmail.com">
-        pchristrile@gmail.com &nearr;
+        pchristrile@gmail.com &#8599;
       </a>
       <p className="availability">
         <span /> AVAILABLE FOR SELECT PROJECTS
